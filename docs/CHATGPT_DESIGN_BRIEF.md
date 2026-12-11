@@ -1,5 +1,6 @@
-# ChatGPT response (GPT-6.1 Sol High, Personal workspace)
-Conversation: https://chatgpt.com/c/6b1ba856-dd40-83eb-975a-4bf19e0649e1
+# Design Brief Response
+
+Summary of AI-assisted design exploration for Threadwell's iPhone capture and Mac transcription experience.
 
 ## Turn 1 (brief sent as specified)
 
