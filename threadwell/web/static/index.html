@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem("threadwell-color-scheme") || "light dark";
+    } catch (_) {}
+  </script>
+  <meta name="theme-color" content="#041016">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Threadwell">
+  <title>Threadwell — Local Meeting Context</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+
+  <header class="top-shell">
+    <div class="brand-lockup">
+      <img src="/static/icon.svg" alt="" class="brand-mark" width="32" height="32">
+      <div>
+        <div class="brand-title">Threadwell</div>
+        <div class="brand-subtitle" id="header-custody">Saved locally on this Mac</div>
+      </div>
+    </div>
+
+    <nav class="primary-nav glass-capsule" aria-label="Primary">
+      <button type="button" class="nav-btn" data-nav="capture" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="nav-icon"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.92V21h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.08A7 7 0 0 1 5 12a1 1 0 1 1 2 0 5 5 0 0 0 10 0Z"/></svg>
+        <span>Capture</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="queue">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="nav-icon"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h3.38c.66 0 1.3.26 1.77.73l.85.85c.19.19.44.29.7.29H17.5A2.5 2.5 0 0 1 20 7.37V18.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-13Zm2.5-.5a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5V7.37a.5.5 0 0 0-.5-.5H13.2a3 3 0 0 1-2.12-.88l-.85-.85A.5.5 0 0 0 9.88 5H6.5Z"/></svg>
+        <span>Queue</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="transcript">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="nav-icon"><path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm2 4a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2H8Zm0 4a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2H8Zm0 4a1 1 0 1 0 0 2h5a1 1 0 1 0 0-2H8Z"/></svg>
+        <span>Transcript</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="people">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="nav-icon"><path d="M9.5 11a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm6.5 1a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5ZM4 18.5C4 15.46 6.46 13 9.5 13S15 15.46 15 18.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Zm12.75 1a1 1 0 0 1-1-1c0-1.36-.4-2.63-1.08-3.7A4.5 4.5 0 0 1 21 18.5a1 1 0 0 1-1 1h-3.25Z"/></svg>
+        <span>People</span>
+      </button>
+    </nav>
+
+    <div class="header-badges">
+      <span class="status-pill local-pill" id="ollama-status-pill">Local Offline Engine</span>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- TAB 1: CAPTURE -->
+    <section id="view-capture" class="view-panel" data-panel="capture">
+      <div class="hero-stage surface-card">
+        <div class="capture-top-pills">
+          <button type="button" class="pill-btn amber-outline" id="open-consent-btn">
+            Consent reminder
+          </button>
+          <span class="pill-btn mint-subtle" id="capture-engine-badge">
+            Zero cloud API keys
+          </span>
+        </div>
+
+        <div class="stage-heading">
+          <h1>Capture &amp; Ingest</h1>
+          <p class="muted">
+            Pre-loaded with the anonymized sample rollout review, or import JSON, paste raw notes, or capture a local audio clip.
+          </p>
+        </div>
+
+        <div class="sample-spotlight quiet-panel" id="sample-spotlight">
+          <div>
+            <div class="eyebrow">Ready to explore</div>
+            <h2 id="spotlight-title">Q1 Regional Hardware &amp; Field Operations Rollout Review</h2>
+            <p class="muted" id="spotlight-meta">
+              44 turns &middot; 4 speakers &middot; en, es, fr, de &middot; all 4 token tiers generated
+            </p>
+          </div>
+          <div class="spotlight-actions">
+            <button type="button" class="btn btn-mint" id="open-featured-btn">
+              Open Transcript &amp; Briefs
+            </button>
+            <button type="button" class="btn btn-glass" id="open-people-from-capture-btn">
+              View Stakeholder Context
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="capture-modes-card surface-card">
+        <div class="segmented-bar glass-capsule" role="tablist" aria-label="Capture method">
+          <button type="button" role="tab" class="seg-btn" id="mode-tab-import" aria-selected="true" data-capture-mode="import">
+            Import JSON
+          </button>
+          <button type="button" role="tab" class="seg-btn" id="mode-tab-paste" aria-selected="false" data-capture-mode="paste">
+            Paste Transcript
+          </button>
+          <button type="button" role="tab" class="seg-btn" id="mode-tab-audio" aria-selected="false" data-capture-mode="audio">
+            Record / Upload Audio
+          </button>
+        </div>
+
+        <div class="capture-options-row">
+          <label class="field-inline">
+            <span>Synthesis engine</span>
+            <select id="capture-ollama-select">
+              <option value="">Deterministic offline (default)</option>
+            </select>
+          </label>
+          <label class="check-pill">
+            <input type="checkbox" id="capture-update-context" checked>
+            <span>Update living stakeholder context (when consented)</span>
+          </label>
+        </div>
+
+        <!-- Mode A: Import JSON -->
+        <div class="capture-mode-panel" data-capture-panel="import">
+          <div class="dropzone" id="json-dropzone" tabindex="0" role="button" aria-label="Drop a Threadwell transcript.json file or click to choose">
+            <div class="dropzone-icon" aria-hidden="true">&#8682;</div>
+            <div class="dropzone-title">Drop <code>transcript.json</code> here</div>
+            <p class="muted">Or select a canonical Threadwell JSON file from your Mac or iPhone Files app.</p>
+            <input type="file" id="json-file-input" accept=".json,application/json" hidden>
+            <button type="button" class="btn btn-glass" id="choose-json-btn">Choose JSON File</button>
+          </div>
+          <div class="status-note" id="import-status" role="status"></div>
+        </div>
+
+        <!-- Mode B: Paste Raw Transcript -->
+        <form class="capture-mode-panel" id="paste-form" data-capture-panel="paste" hidden>
+          <div class="form-grid">
+            <label class="field">
+              <span>Meeting title</span>
+              <input type="text" id="paste-title" placeholder="e.g. Weekly Supply Chain Sync" required>
+            </label>
+            <label class="field">
+              <span>Primary language (BCP-47)</span>
+              <select id="paste-language">
+                <option value="en">en (English)</option>
+                <option value="es">es (Spanish)</option>
+                <option value="fr">fr (French)</option>
+                <option value="de">de (German)</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Raw transcript (<code>Speaker Name: text</code> or <code>Name [01:15]: text</code>)</span>
+            <textarea id="paste-text" rows="7" placeholder="Elena Vargas [00:05]: Decision: we will keep the rollout in two waves.&#10;Kenji Takahashi [00:24]: I will run the 48-hour thermal soak test by Wednesday." required></textarea>
+          </label>
+          <div class="consent-checks quiet-panel">
+            <div class="eyebrow">Required recording &amp; memory consent</div>
+            <label class="check-line">
+              <input type="checkbox" id="paste-consent-notified" checked>
+              <span>All participants were notified before recording or transcription.</span>
+            </label>
+            <label class="check-line">
+              <input type="checkbox" id="paste-consent-recorded" checked>
+              <span>Required recording consent was obtained.</span>
+            </label>
+            <label class="check-line">
+              <input type="checkbox" id="paste-consent-memory" checked>
+              <span>Permission obtained to update living stakeholder context (working-style memory).</span>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-mint">Process &amp; Generate 4 Brief Tiers</button>
+          </div>
+          <div class="status-note" id="paste-status" role="status"></div>
+        </form>
+
+        <!-- Mode C: Record / Upload Audio -->
+        <div class="capture-mode-panel" data-capture-panel="audio" hidden>
+          <div class="recorder-stage quiet-panel">
+            <div class="rec-state-row">
+              <span class="rec-dot" id="rec-dot" aria-hidden="true"></span>
+              <span id="rec-state-label">Ready to record locally</span>
+            </div>
+            <div class="rec-timer" id="rec-timer">00:00</div>
+            <div class="waveform" id="rec-waveform" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <p class="muted rec-disclosure">Tell everyone before recording. Obtain required consent.</p>
+            <div class="rec-controls">
+              <button type="button" class="orb-btn orb-glass" id="rec-toggle-btn">Start</button>
+              <button type="button" class="orb-btn orb-red" id="rec-finish-btn" disabled>Finish</button>
+            </div>
+            <div class="audio-upload-row">
+              <input type="file" id="audio-file-input" accept="audio/*" hidden>
+              <button type="button" class="btn btn-glass" id="choose-audio-btn">
+                Upload Audio File (or iPhone Mic)
+              </button>
+              <span class="muted" id="audio-selected-label">No clip staged yet</span>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <label class="field">
+              <span>Clip title</span>
+              <input type="text" id="audio-title" placeholder="e.g. Field Check-In Audio">
+            </label>
+            <label class="field">
+              <span>Optional companion transcript / notes (for instant 4-tier briefs)</span>
+              <input type="text" id="audio-notes" placeholder="Optional: Speaker: text notes; leave blank to queue audio-only">
+            </label>
+          </div>
+          <div class="consent-checks quiet-panel">
+            <label class="check-line">
+              <input type="checkbox" id="audio-consent-notified" checked>
+              <span>All participants were notified before recording.</span>
+            </label>
+            <label class="check-line">
+              <input type="checkbox" id="audio-consent-recorded" checked>
+              <span>Required recording consent was obtained.</span>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-mint" id="save-audio-btn" disabled>
+              Save Audio to Local Queue
+            </button>
+          </div>
+          <div class="status-note" id="audio-status" role="status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: QUEUE -->
+    <section id="view-queue" class="view-panel" data-panel="queue" hidden>
+      <div class="page-head">
+        <div>
+          <h1>Library &amp; Queue</h1>
+          <p class="muted" id="queue-count-label">Loading local meetings...</p>
+        </div>
+        <button type="button" class="btn btn-glass" id="refresh-queue-btn">Check connection</button>
+      </div>
+
+      <div class="pipeline-card surface-card">
+        <div class="pipeline-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 28" width="44" height="30"><rect x="2" y="6" width="36" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="30" cy="14" r="2" fill="currentColor"/></svg>
+        </div>
+        <div class="pipeline-body">
+          <div class="pipeline-title">This Mac &middot; Local Pipeline</div>
+          <div class="pipeline-status" id="queue-pipeline-status">
+            <span class="dot dot-mint"></span> Checking local workspace...
+          </div>
+          <div class="muted small-text" id="queue-workspace-path"></div>
+        </div>
+      </div>
+
+      <div class="queue-list" id="queue-list"></div>
+    </section>
+
+    <!-- TAB 3: TRANSCRIPT & BRIEFS -->
+    <section id="view-transcript" class="view-panel" data-panel="transcript" hidden>
+      <div class="transcript-header surface-card">
+        <div class="transcript-title-block">
+          <div class="transcript-top-row">
+            <select id="meeting-selector" aria-label="Select meeting"></select>
+            <span class="pill-btn mint-solid">Processed locally</span>
+          </div>
+          <h1 id="active-meeting-title">Select a meeting</h1>
+          <p class="muted" id="active-meeting-meta"></p>
+          <audio id="active-audio-player" controls hidden></audio>
+        </div>
+
+        <div class="mobile-pane-switch segmented-bar glass-capsule" role="tablist" aria-label="Workspace pane">
+          <button type="button" role="tab" class="seg-btn" id="pane-tab-transcript" aria-selected="true" data-pane="transcript">
+            Transcript
+          </button>
+          <button type="button" role="tab" class="seg-btn" id="pane-tab-briefs" aria-selected="false" data-pane="briefs">
+            Briefs &amp; Tiers
+          </button>
+        </div>
+      </div>
+
+      <div class="workspace-split" id="workspace-split" data-active-pane="transcript">
+        <!-- Transcript Pane -->
+        <div class="pane-card surface-card" id="transcript-pane">
+          <div class="pane-toolbar">
+            <input type="search" id="transcript-search" placeholder="Search transcript text or utterance ID..." aria-label="Search transcript">
+            <div class="speaker-chips" id="speaker-filter-chips" role="group" aria-label="Filter by speaker"></div>
+          </div>
+          <div class="utterance-list quiet-panel" id="utterance-list"></div>
+        </div>
+
+        <!-- Briefs Pane -->
+        <div class="pane-card surface-card" id="briefs-pane">
+          <div class="tier-bar-row">
+            <div class="tier-tablist glass-capsule" role="tablist" aria-label="Token-optimized brief tiers">
+              <button type="button" role="tab" class="tier-btn" data-tier="full" aria-selected="false">Full</button>
+              <button type="button" role="tab" class="tier-btn" data-tier="working" aria-selected="true" focusgroupstart>Working</button>
+              <button type="button" role="tab" class="tier-btn" data-tier="task" aria-selected="false">Task</button>
+              <button type="button" role="tab" class="tier-btn" data-tier="pocket" aria-selected="false">Pocket</button>
+            </div>
+            <div class="brief-actions">
+              <button type="button" class="btn btn-mint" id="copy-brief-btn">Copy Markdown</button>
+              <button type="button" class="btn btn-glass" id="download-brief-btn">Download .md</button>
+            </div>
+          </div>
+
+          <div class="metrics-strip quiet-panel" id="brief-metrics">
+            <div class="metric-cell">
+              <div class="metric-label">Tokens</div>
+              <div class="metric-val" id="metric-tokens">—</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">vs. Full</div>
+              <div class="metric-val mint-text" id="metric-vs-full">—</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">vs. Raw</div>
+              <div class="metric-val" id="metric-vs-raw">—</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">Budget</div>
+              <div class="metric-val" id="metric-budget">—</div>
+            </div>
+          </div>
+          <div class="budget-meter" aria-hidden="true">
+            <div class="budget-fill" id="budget-fill"></div>
+          </div>
+
+          <div class="structured-highlights" id="structured-highlights"></div>
+
+          <div class="markdown-header-row">
+            <span class="eyebrow" id="brief-engine-label">Rendered Markdown</span>
+            <button type="button" class="text-link-btn" id="toggle-raw-md-btn">Show raw Markdown</button>
+          </div>
+          <div class="brief-rendered quiet-panel" id="brief-rendered"></div>
+          <pre class="brief-raw quiet-panel" id="brief-raw" hidden></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PEOPLE & PRIVACY -->
+    <section id="view-people" class="view-panel" data-panel="people" hidden>
+      <div class="page-head">
+        <div>
+          <h1>People &amp; privacy</h1>
+          <p class="muted">Reviewable living stakeholder context and local custody controls.</p>
+        </div>
+      </div>
+
+      <div class="people-grid">
+        <div class="surface-card">
+          <div class="eyebrow">Living stakeholder context</div>
+          <p class="muted small-text">
+            Working-style memory derived from consented transcripts. Edit notes or prune individual entries anytime.
+          </p>
+          <div class="stakeholder-list" id="stakeholder-list"></div>
+
+          <div class="privacy-stack">
+            <div class="consent-banner">
+              <span class="amber-icon" aria-hidden="true">&#9888;</span>
+              <div>
+                <strong>Tell everyone before recording.</strong>
+                <div>Obtain required consent and explain working-style memory before enabling it.</div>
+              </div>
+            </div>
+
+            <div class="privacy-row quiet-panel">
+              <div>
+                <strong>Local-only custody</strong>
+                <div class="muted small-text">Stored under <code>.threadwell-local/</code>. Cloud sharing off.</div>
+              </div>
+              <span class="pill-btn mint-subtle">100% Local</span>
+            </div>
+
+            <div class="privacy-row quiet-panel">
+              <div>
+                <strong>Appearance</strong>
+                <div class="muted small-text">Follows system by default, or pin light/dark.</div>
+              </div>
+              <div class="segmented-bar compact glass-capsule" role="group" aria-label="Appearance">
+                <button type="button" class="seg-btn" data-theme-choice="light dark" aria-pressed="true">System</button>
+                <button type="button" class="seg-btn" data-theme-choice="dark" aria-pressed="false">Dark</button>
+                <button type="button" class="seg-btn" data-theme-choice="light" aria-pressed="false">Light</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card stakeholder-detail-card" id="stakeholder-detail-card">
+          <div class="empty-state muted">Select a person to inspect, edit, or prune their living stakeholder context notes.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="consent-dialog" closedby="any" aria-labelledby="consent-dialog-title">
+    <div class="dialog-surface surface-card">
+      <h2 id="consent-dialog-title">Recording &amp; working-style memory consent</h2>
+      <p>
+        Before recording, notify everyone present and obtain any consent required by applicable law.
+        Explain ongoing speaker matching and living stakeholder context (working-style memory), and
+        obtain required permission before enabling them.
+      </p>
+      <p class="muted">
+        All transcripts, audio clips, briefs, and stakeholder context notes remain on your local Mac inside
+        <code>.threadwell-local/</code> unless you explicitly copy or export them.
+      </p>
+      <form method="dialog" class="dialog-actions">
+        <button type="submit" class="btn btn-mint">Understood</button>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast glass-capsule" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
