@@ -10,7 +10,27 @@ from typing import Sequence
 
 from threadwell import __version__
 from threadwell.briefs import TIER_ORDER, generate_briefs
+from threadwell.context import ConsentError, update_stakeholder_context
 from threadwell.schema import ValidationResult, load_transcript_file
+
+
+def _add_ollama_args(subparser: argparse.ArgumentParser) -> None:
+    subparser.add_argument(
+        "--ollama-model",
+        default=None,
+        help="Optional local Ollama model name (e.g. qwen3.5:9b); falls back offline if absent.",
+    )
+    subparser.add_argument(
+        "--ollama-url",
+        default=None,
+        help="Optional local Ollama base URL (default: $OLLAMA_HOST or http://localhost:11434).",
+    )
+    subparser.add_argument(
+        "--ollama-timeout",
+        type=float,
+        default=30.0,
+        help="Timeout in seconds for local Ollama requests (default: 30.0).",
+    )
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -56,6 +76,20 @@ def _build_parser() -> argparse.ArgumentParser:
         default="heuristic",
         help="Token estimation backend (default: heuristic offline estimator).",
     )
+    _add_ollama_args(brief_p)
+
+    context_p = subparsers.add_parser(
+        "context",
+        help="Update local living stakeholder context notes from a consented transcript.",
+    )
+    context_p.add_argument("transcript", type=Path, help="Path to transcript.json")
+    context_p.add_argument(
+        "--store",
+        type=Path,
+        required=True,
+        help="Directory holding living stakeholder context Markdown notes.",
+    )
+    _add_ollama_args(context_p)
 
     return parser
 
@@ -106,19 +140,66 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 1
         for warn in result.warnings:
             print(f"WARNING: {warn}", file=sys.stderr)
+        ollama_warnings: list[str] = []
         artifacts = generate_briefs(
             result.transcript,
             args.tier,
             args.out,
             token_backend=args.token_backend,
+            ollama_model=args.ollama_model,
+            ollama_url=args.ollama_url,
+            ollama_timeout=args.ollama_timeout,
+            warnings_out=ollama_warnings,
         )
+        for warn in ollama_warnings:
+            print(f"WARNING: {warn}", file=sys.stderr)
         for art in artifacts:
             out_file = args.out / f"{art.tier}.md"
+            delta_str = (
+                f"-{art.reduction_pct:.1f}%"
+                if art.reduction_pct >= 0
+                else f"+{abs(art.reduction_pct):.1f}%"
+            )
             print(
                 f"{art.tier:<7} -> {out_file} "
                 f"({art.token_count:,} tokens vs {art.raw_token_count:,} raw, "
-                f"{art.compression_ratio:.2f}x / -{art.reduction_pct:.1f}%)"
+                f"{art.compression_ratio:.2f}x / {delta_str})"
             )
+        return 0
+
+    if args.command == "context":
+        result = load_transcript_file(args.transcript)
+        if not result.valid or result.transcript is None:
+            _print_validation(result, as_json=False)
+            return 1
+        for warn in result.warnings:
+            print(f"WARNING: {warn}", file=sys.stderr)
+        try:
+            ctx_res = update_stakeholder_context(
+                result.transcript,
+                args.store,
+                ollama_model=args.ollama_model,
+                ollama_url=args.ollama_url,
+                ollama_timeout=args.ollama_timeout,
+            )
+        except ConsentError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+
+        for warn in ctx_res.warnings:
+            print(f"WARNING: {warn}", file=sys.stderr)
+        for upd in ctx_res.updates:
+            print(
+                f"updated -> {upd.file_path} "
+                f"(+{upd.new_entries_added} entries, {upd.total_meetings} meeting(s), "
+                f"engine={upd.engine})"
+            )
+        if ctx_res.skipped_unnamed:
+            print(
+                f"skipped unnamed speaker(s): {', '.join(ctx_res.skipped_unnamed)}",
+                file=sys.stderr,
+            )
+        print(f"index   -> {ctx_res.index_path}")
         return 0
 
     parser.print_help()

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from threadwell.extractor import MeetingAnalysis, analyze_transcript
+from threadwell.ollama import synthesize_brief_with_ollama
 from threadwell.schema import Transcript, format_date_prefix, format_timestamp, raw_transcript_text
 from threadwell.tokens import active_estimator_name, compression_stats, estimate_tokens
 
@@ -68,6 +69,11 @@ def _header_block(
     budget: int | None,
 ) -> list[str]:
     ratio, reduction = compression_stats(token_count, raw_tokens)
+    delta_str = (
+        f"{reduction:.1f}% reduction"
+        if reduction >= 0
+        else f"+{abs(reduction):.1f}% expansion vs raw"
+    )
     budget_str = f"~{budget:,} tokens max" if budget is not None else "unbounded (full evidence)"
     tier_titles = {
         "full": "Full Evidence Transcript",
@@ -83,7 +89,7 @@ def _header_block(
         f"({transcript.timezone}) | **Duration:** {format_timestamp(transcript.duration_seconds)}",
         f"> **Tier:** `{tier}` ({budget_str}) | **Token Estimate:** {token_count:,} tokens "
         f"(`{estimator}`) | **Raw Baseline:** {raw_tokens:,} tokens | "
-        f"**Compression:** {ratio:.2f}x ({reduction:.1f}% reduction)",
+        f"**Compression:** {ratio:.2f}x ({delta_str})",
         f"> **Languages:** {langs} | **Engine:** `{engine}` | "
         f"**Consent:** {_consent_summary(transcript)}",
         "",
@@ -99,12 +105,13 @@ def _pocket_header(
     engine: str,
 ) -> list[str]:
     ratio, reduction = compression_stats(token_count, raw_tokens)
+    delta_str = f"-{reduction:.1f}%" if reduction >= 0 else f"+{abs(reduction):.1f}%"
     return [
         f"# {transcript.title} — Pocket Brief",
         "",
         f"> `{transcript.meeting_id}` | {format_date_prefix(transcript.recorded_at)} | "
         f"{format_timestamp(transcript.duration_seconds)} | **{token_count:,} tokens** "
-        f"(`{estimator}`, {ratio:.2f}x / -{reduction:.1f}% vs {raw_tokens:,} raw) | "
+        f"(`{estimator}`, {ratio:.2f}x / {delta_str} vs {raw_tokens:,} raw) | "
         f"Engine: `{engine}`",
         "",
     ]
@@ -762,6 +769,10 @@ def generate_briefs(
     token_backend: str = "heuristic",
     engine: str = "deterministic-local",
     ollama_synthesis_by_tier: dict[str, dict[str, Any]] | None = None,
+    ollama_model: str | None = None,
+    ollama_url: str | None = None,
+    ollama_timeout: float = 30.0,
+    warnings_out: list[str] | None = None,
 ) -> list[BriefArtifact]:
     """Render requested tier(s) and write <tier>.md files into out_dir."""
     tiers = list(TIER_ORDER) if tier == "all" else [tier]
@@ -769,14 +780,46 @@ def generate_briefs(
     out_dir.mkdir(parents=True, exist_ok=True)
     artifacts: list[BriefArtifact] = []
 
+    resolved_engine = engine
+    synthesis_map: dict[str, dict[str, Any]] = dict(ollama_synthesis_by_tier or {})
+
+    if ollama_model and not synthesis_map:
+        compressed_tiers = [t for t in tiers if t != "full"]
+        if compressed_tiers:
+            anchor_tier = compressed_tiers[0]
+            o_res = synthesize_brief_with_ollama(
+                transcript,
+                analysis,
+                anchor_tier,
+                ollama_model,
+                base_url=ollama_url,
+                timeout=ollama_timeout,
+            )
+            if o_res.ok and o_res.data is not None:
+                resolved_engine = f"ollama:{ollama_model}"
+                for c_tier in compressed_tiers:
+                    synthesis_map[c_tier] = o_res.data
+            else:
+                resolved_engine = f"deterministic-local (fallback from ollama:{ollama_model})"
+                if warnings_out is not None:
+                    warnings_out.append(
+                        f"Ollama unavailable/invalid ({o_res.error or 'unknown error'}); "
+                        "fell back to deterministic offline engine."
+                    )
+
     for current_tier in tiers:
-        synthesis = ollama_synthesis_by_tier.get(current_tier) if ollama_synthesis_by_tier else None
+        synthesis = synthesis_map.get(current_tier)
+        tier_engine = (
+            "deterministic-local"
+            if current_tier == "full" and resolved_engine.startswith("ollama:")
+            else resolved_engine
+        )
         artifact = render_brief(
             transcript,
             current_tier,
             analysis=analysis,
             token_backend=token_backend,
-            engine=engine,
+            engine=tier_engine,
             ollama_synthesis=synthesis,
         )
         target_path = out_dir / f"{current_tier}.md"

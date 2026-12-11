@@ -12,14 +12,17 @@ LOW_CONFIDENCE_THRESHOLD = 0.80
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 
 _DECISION_CUES = re.compile(
-    r"\b("
-    r"decision\b|decided\b|we(?:'re| are) going with|we will go with|let(?:'s| us) lock|"
-    r"agreed\b|we agree\b|approved\b|we(?:'ll| will) cap\b|we(?:'ll| will) ship\b|"
-    r"we(?:'re| are) locking|locked in\b|settle on|settled on|sign off on|"
-    r"acordamos|decidimos|vamos con|queda aprobado|"
-    r"on valide|on part sur|c(?:'est| est) d[eé]cid[eé]|"
-    r"wir entscheiden|wir legen fest|beschlossen"
-    r")\b",
+    r"(?:"
+    r"\bdecision:\s|"
+    r"\b(?:we(?:'ve| have)?\s+decided|we\s+decided|decided\s+to)\b|"
+    r"\b(?:we(?:'re| are)\s+going\s+with|we\s+will\s+go\s+with|let(?:'s| us)\s+lock)\b|"
+    r"\b(?:we\s+agree(?:d)?|agreed(?:,|\s+that|\s+to))\b|"
+    r"\b(?:we(?:'ll| will)\s+(?:cap|ship|split|expand|maintain|keep))\b|"
+    r"\b(?:locked\s+in|settled\s+on)\b|"
+    r"\b(?:acordamos|decidimos|vamos\s+con|queda\s+aprobado)\b|"
+    r"\b(?:on\s+valide|on\s+part\s+sur|c(?:'est| est)\s+d[eé]cid[eé])\b|"
+    r"\b(?:wir\s+entscheiden|wir\s+legen\s+fest|beschlossen)\b"
+    r")",
     re.IGNORECASE,
 )
 
@@ -64,9 +67,11 @@ _DUE_RE = re.compile(
     r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
     r"Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
     r"\s+\d{1,2})|"
+    r"tomorrow|"
     r"within\s+\d+\s+(?:hours?|days?|weeks?)|"
     r"next\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|week)|"
-    r"para el\s+\w+|avant\s+\w+|bis\s+(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|\w+)"
+    r"para el\s+\w+|antes del\s+\w+|avant\s+\w+|"
+    r"bis\s+(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|\w+)"
     r")\b",
     re.IGNORECASE,
 )
