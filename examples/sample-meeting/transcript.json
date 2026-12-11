@@ -1,0 +1,495 @@
+{
+  "schema_version": "1.0",
+  "meeting_id": "mtg-2026-12-08-q1-field-rollout",
+  "title": "Q1 Regional Hardware & Field Operations Rollout Review",
+  "recorded_at": "2026-12-08T09:30:00Z",
+  "timezone": "UTC",
+  "duration_seconds": 1440.0,
+  "languages": ["en", "es", "fr", "de"],
+  "consent": {
+    "participants_notified": true,
+    "recording_consent_recorded": true,
+    "speaker_matching_consent": true,
+    "stakeholder_memory_consent": true,
+    "disclosure_method": "Synthetic anonymized fixture created for Threadwell CLI verification",
+    "notes": "Fictional speakers and operational scenario; zero real audio, emails, or personal identifiers."
+  },
+  "source": {
+    "capture_device": "Synthetic fixture",
+    "asr_engine": "parakeet-tdt-v3 (simulated)",
+    "diarization_engine": "nemotron3-offline (simulated)",
+    "speaker_matching": "manual-verified"
+  },
+  "speakers": [
+    {
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "role": "Field Operations Lead",
+      "preferred_languages": ["en", "es"],
+      "attribution_status": "confirmed"
+    },
+    {
+      "speaker_id": "SPEAKER_2",
+      "display_name": "Kenji Takahashi",
+      "role": "Systems & Reliability Engineer",
+      "preferred_languages": ["en"],
+      "attribution_status": "confirmed"
+    },
+    {
+      "speaker_id": "SPEAKER_3",
+      "display_name": "Camille Laurent",
+      "role": "Product & Customer Onboarding Lead",
+      "preferred_languages": ["en", "fr"],
+      "attribution_status": "confirmed"
+    },
+    {
+      "speaker_id": "SPEAKER_4",
+      "display_name": "Lukas Brenner",
+      "role": "Finance & Compliance Partner",
+      "preferred_languages": ["en", "de"],
+      "attribution_status": "confirmed"
+    }
+  ],
+  "utterances": [
+    {
+      "id": "u001",
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "language": "en",
+      "start": 4.0,
+      "end": 28.0,
+      "confidence": 0.96,
+      "text": "Good morning everyone, thanks for joining on time. Our goal for the next twenty-four minutes is to lock the Q1 field sensor rollout scope across the three regional depots before procurement closes on Friday. Give me the worst-case crew impact up front whenever we compare rollout options because field technicians cannot absorb surprise overnight swaps."
+    },
+    {
+      "id": "u002",
+      "speaker_id": "SPEAKER_2",
+      "display_name": "Kenji Takahashi",
+      "language": "en",
+      "start": 29.0,
+      "end": 58.0,
+      "confidence": 0.95,
+      "text": "Starting directly with hardware telemetry from the 180 pilot units we deployed in November. Overall packet delivery stayed at 99.5% when nodes ran on mains power, and p95 sync latency settled around 320 ms. However, on cold-storage battery bays below two degrees Celsius, we observed an unexpected 18% battery drain spike during continuous Bluetooth scanning."
+    },
+    {
+      "id": "u003",
+      "speaker_id": "SPEAKER_4",
+      "display_name": "Lukas Brenner",
+      "language": "en",
+      "start": 59.0,
+      "end": 84.0,
+      "confidence": 0.94,
+      "text": "That battery drain matters immediately for the Q1 budget cap. We have $42,000 approved for hardware and spares, and an unscheduled battery replacement cycle across 180 devices would consume nearly $9,500 in technician travel alone. Before we approve any depot expansion, I prefer a three-bullet variance summary with unit economics and downside exposure."
+    },
+    {
+      "id": "u004",
+      "speaker_id": "SPEAKER_3",
+      "display_name": "Camille Laurent",
+      "language": "en",
+      "start": 85.0,
+      "end": 112.0,
+      "confidence": 0.96,
+      "text": "On the customer onboarding side, two regional depot managers already scheduled training windows for January 12. They do not want another firmware delay like October, when three crews waited four hours on-site for a manual recovery flash. Can we isolate the cold-storage firmware issue without holding back the ambient-temperature warehouses?"
+    },
+    {
+      "id": "u005",
+      "speaker_id": "SPEAKER_2",
+      "display_name": "Kenji Takahashi",
+      "language": "en",
+      "start": 113.0,
+      "end": 145.0,
+      "confidence": 0.95,
+      "text": "Yes, we can separate those two environments cleanly because the drain only appears when the scan duty cycle stays above 25% below four degrees. If we drop the cold-bay polling interval from 15 seconds to 60 seconds, power draw falls to 4.2 Wh per day and preserves a 14 days reserve window. Send me the failure-mode matrix and raw cold-bay logs first before we sign off on a firmware freeze, because I want zero guesswork on edge recovery."
+    },
+    {
+      "id": "u006",
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "language": "es",
+      "start": 146.0,
+      "end": 175.0,
+      "confidence": 0.93,
+      "text": "En el depósito del sur la prioridad máxima es no detener el despacho de la mañana. Si el cambio de intervalo a sesenta segundos evita visitas de emergencia, prefiero desplegar primero en las zonas templadas y dejar las cámaras frías para la segunda ola. ¿Cuánto tiempo de prueba necesitamos para validar ese parche térmico?"
+    },
+    {
+      "id": "u007",
+      "speaker_id": "SPEAKER_2",
+      "display_name": "Kenji Takahashi",
+      "language": "en",
+      "start": 176.0,
+      "end": 204.0,
+      "confidence": 0.94,
+      "text": "We need 48 hours of chamber telemetry under simulated cold-bay cycling to verify that reconnection jitter stays below 320 ms. I will run the 48-hour cold-chamber soak test and publish the telemetry report by Wednesday at 16:00 UTC so everyone can inspect the power curves before Thursday's go/no-go check."
+    },
+    {
+      "id": "u008",
+      "speaker_id": "SPEAKER_3",
+      "display_name": "Camille Laurent",
+      "language": "fr",
+      "start": 205.0,
+      "end": 234.0,
+      "confidence": 0.92,
+      "text": "D'accord, mais j'ai un désaccord sur un déploiement simultané dans les trois entrepôts si le support n'a pas encore de guide de secours hors ligne. Les équipes sur place préfèrent une fiche d'une page avec des captures claires plutôt qu'un manuel de vingt pages. Keep onboarding guides to one page with screenshots, otherwise supervisors ignore them during shift handoffs."
+    },
+    {
+      "id": "u009",
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "language": "en",
+      "start": 235.0,
+      "end": 265.0,
+      "confidence": 0.95,
+      "text": "Camille is right about the shift-handoff bottleneck, and that lines up with what our Valencia crew flagged last month. Decision: we will split the Q1 rollout into Wave 1 with 110 ambient-bay units on January 12, and Wave 2 with 70 cold-bay units on January 26 once the thermal patch clears verification. Does anyone see a compliance or staffing conflict with splitting into two waves?"
+    },
+    {
+      "id": "u010",
+      "speaker_id": "SPEAKER_4",
+      "display_name": "Lukas Brenner",
+      "language": "de",
+      "start": 266.0,
+      "end": 298.0,
+      "confidence": 0.91,
+      "text": "Finanziell passt die Aufteilung in zwei Wellen besser in unser Monatsbudget, weil wir keine doppelten Überstunden bezahlen müssen. Einwand bleibt jedoch bei der Lieferantenklausel für Ersatzakkus, weil der aktuelle Vertrag keine Pönale bei verspäteter Lieferung enthält. Erst wenn die Haftungsklausel und die Audit-Protokolle unterschrieben sind, gebe ich die volle zweite Tranche frei."
+    },
+    {
+      "id": "u011",
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "language": "en",
+      "start": 299.0,
+      "end": 324.0,
+      "confidence": 0.95,
+      "text": "Good catch, Lukas. Let's make sure the vendor spare-battery clause does not become a silent blocker for Wave 2. What is the exact lead time risk if the battery supplier misses their January 15 delivery window?"
+    },
+    {
+      "id": "u012",
+      "speaker_id": "SPEAKER_4",
+      "display_name": "Lukas Brenner",
+      "language": "en",
+      "start": 325.0,
+      "end": 356.0,
+      "confidence": 0.94,
+      "text": "If they slip past January 15 without penalty coverage, Wave 2 slips into February and triggers a 12% expedited shipping surcharge that exceeds our $42,000 cap. I will file the revised supplier SLA addendum and three-bullet variance summary by Friday, once legal confirms the late-delivery credit wording."
+    },
+    {
+      "id": "u013",
+      "speaker_id": "SPEAKER_2",
+      "display_name": "Kenji Takahashi",
+      "language": "en",
+      "start": 357.0,
+      "end": 388.0,
+      "confidence": 0.96,
+      "text": "Another reliability risk we need on the table is local gateway storage when Tailscale or cellular backhaul drops inside the underground loading bays. Right now each gateway buffers up to 512 MB locally, which covers roughly 72 hours of raw telemetry. If a depot loses uplink over a three-day holiday weekend, older diagnostic frames overwrite before the Mac receiver pulls them."
+    },
+    {
+      "id": "u014",
+      "speaker_id": "SPEAKER_3",
+      "display_name": "Camille Laurent",
+      "language": "en",
+      "start": 389.0,
+      "end": 416.0,
+      "confidence": 0.95,
+      "text": "That sounds like a real operational blocker if supervisors assume offline sync is infinite. How should the depot tablet display queued data so staff know not to power-cycle the gateway before Mac receipt is verified?"
+    },
+    {
+      "id": "u015",
+      "speaker_id": "SPEAKER_2",
+      "display_name": "Kenji Takahashi",
+      "language": "en",
+      "start": 417.0,
+      "end": 448.0,
+      "confidence": 0.95,
+      "text": "The tablet status pill needs to separate 'Saved locally' from 'Verified on Mac' and show a clear amber warning above 75% ring-buffer utilization. Also, expanding the local ring buffer to 2 GB adds zero hardware cost on the existing SD partition. Decision: we will expand gateway offline buffering from 512 MB to 2 GB and block auto-prune until Mac receipt hash verification completes."
+    },
+    {
+      "id": "u016",
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "language": "en",
+      "start": 449.0,
+      "end": 476.0,
+      "confidence": 0.94,
+      "text": "Agreed, that protects field data during long weekend outages. Who owns updating the status indicator spec and one-page depot recovery sheet so crews do not unplug a gateway that is still waiting to sync?"
+    },
+    {
+      "id": "u017",
+      "speaker_id": "SPEAKER_3",
+      "display_name": "Camille Laurent",
+      "language": "en",
+      "start": 477.0,
+      "end": 506.0,
+      "confidence": 0.96,
+      "text": "I will update the one-page depot onboarding sheet and bilingual Spanish/French quick-reference cards by next Tuesday, after Kenji shares the finalized status state names. I also want to verify whether regional supervisors can review speaker labels in the local transcript app before exporting summaries."
+    },
+    {
+      "id": "u018",
+      "speaker_id": "SPEAKER_2",
+      "display_name": "Kenji Takahashi",
+      "language": "en",
+      "start": 507.0,
+      "end": 532.0,
+      "confidence": 0.77,
+      "text": "Right—sorry, jumping in quickly—yes, local transcript review happens before any external export, and voiceprints stay strictly on the paired Mac Mini unless an enrolled person explicitly asks to delete or re-enroll."
+    },
+    {
+      "id": "u019",
+      "speaker_id": "SPEAKER_4",
+      "display_name": "Lukas Brenner",
+      "language": "en",
+      "start": 531.5,
+      "end": 556.0,
+      "confidence": 0.74,
+      "text": "Wait, let me double check that compliance point during overlap—our audit policy requires explicit per-depot consent logs before enabling automated speaker matching on shared shift tablets, otherwise we must keep speaker matching disabled by default."
+    },
+    {
+      "id": "u020",
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "language": "en",
+      "start": 557.0,
+      "end": 588.0,
+      "confidence": 0.95,
+      "text": "That is a non-negotiable operational rule for me as well. Let's lock this cleanly: Decision: speaker matching and working-style memory remain off by default on every depot kit until explicit participant consent is logged for that site. We never ship silent voiceprint enrollment."
+    },
+    {
+      "id": "u021",
+      "speaker_id": "SPEAKER_4",
+      "display_name": "Lukas Brenner",
+      "language": "en",
+      "start": 589.0,
+      "end": 616.0,
+      "confidence": 0.95,
+      "text": "Thank you, Elena. That directly satisfies the internal compliance checklist. My priority is keeping audit trails verifiable without adding friction to morning shift briefings, so a single logged consent record per depot kickoff plus visible recording cues hits both goals."
+    },
+    {
+      "id": "u022",
+      "speaker_id": "SPEAKER_3",
+      "display_name": "Camille Laurent",
+      "language": "fr",
+      "start": 617.0,
+      "end": 646.0,
+      "confidence": 0.93,
+      "text": "Pour les briefings du matin, les superviseurs posent toujours deux questions simples : qui a pris quel engagement, et qu'est-ce qui bloque aujourd'hui. Si l'export compact dépasse quelques lignes sur téléphone, personne ne le lit avant le départ des camions. Keeping the mobile brief under 300 tokens is essential for real adoption."
+    },
+    {
+      "id": "u023",
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "language": "en",
+      "start": 647.0,
+      "end": 678.0,
+      "confidence": 0.95,
+      "text": "Let's check spares provisioning and field RMA turnaround next. Right now we hold 12 spare gateways across three depots, which is a single point of failure if two sites see surge replacements in January. What spare ratio do we need to avoid overnight courier fees?"
+    },
+    {
+      "id": "u024",
+      "speaker_id": "SPEAKER_2",
+      "display_name": "Kenji Takahashi",
+      "language": "en",
+      "start": 679.0,
+      "end": 708.0,
+      "confidence": 0.96,
+      "text": "Based on our 2.5% early-life RMA rate, holding 10% hot spares—so 18 spare units split 6 per depot—eliminates emergency courier dispatches. We can reallocate 6 refurbished units from the validation lab once they pass burn-in testing, which avoids buying new hardware."
+    },
+    {
+      "id": "u025",
+      "speaker_id": "SPEAKER_4",
+      "display_name": "Lukas Brenner",
+      "language": "en",
+      "start": 709.0,
+      "end": 736.0,
+      "confidence": 0.95,
+      "text": "Reallocating 6 validation units saves roughly $3,400 against the $42,000 cap, leaving a 6% contingency buffer for unexpected customs fees. However, I cannot sign off on lab-unit redeployment unless Kenji attaches signed burn-in pass certificates to the asset ledger."
+    },
+    {
+      "id": "u026",
+      "speaker_id": "SPEAKER_2",
+      "display_name": "Kenji Takahashi",
+      "language": "en",
+      "start": 737.0,
+      "end": 766.0,
+      "confidence": 0.95,
+      "text": "Fair requirement. I will run the 24-hour burn-in suite on those 6 validation units and upload the signed calibration certificates before Thursday at noon. Decision: we will maintain a 10% hot-spare pool of 18 units across the three depots by reallocating 6 burn-in-certified lab gateways."
+    },
+    {
+      "id": "u027",
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "language": "es",
+      "start": 767.0,
+      "end": 798.0,
+      "confidence": 0.94,
+      "text": "Perfecto. Yo me encargo de coordinar la ventana de instalación de la Ola 1 con los tres jefes de turno antes del jueves, después de revisar el informe térmico de Kenji. Necesito confirmar quién cubrirá el soporte de guardia durante el primer fin de semana de enero."
+    },
+    {
+      "id": "u028",
+      "speaker_id": "SPEAKER_2",
+      "display_name": "Kenji Takahashi",
+      "language": "en",
+      "start": 799.0,
+      "end": 826.0,
+      "confidence": 0.96,
+      "text": "I can cover primary engineering on-call for the January 12 Wave 1 weekend, provided we finalize the escalation runbook beforehand so tier-1 support handles basic power and Tailscale checks first. I will draft the two-tier escalation runbook and failure-mode matrix by Wednesday."
+    },
+    {
+      "id": "u029",
+      "speaker_id": "SPEAKER_3",
+      "display_name": "Camille Laurent",
+      "language": "en",
+      "start": 827.0,
+      "end": 856.0,
+      "confidence": 0.95,
+      "text": "I will send the updated site-readiness checklist to the North and Central depot leads tomorrow once Elena confirms the shift-window slots. One open risk from onboarding: two North depot supervisors still have not completed their 15-minute offline-queue walkthrough, which could delay Day-1 handoff if left until January."
+    },
+    {
+      "id": "u030",
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "language": "en",
+      "start": 857.0,
+      "end": 888.0,
+      "confidence": 0.96,
+      "text": "Let's close that gap this week rather than in January. I will schedule the 15-minute offline-queue walkthrough with the two North depot supervisors by Friday and verify that both test their fallback upload paths on-site. Camille, can you join that walkthrough to test the French and Spanish one-page cards live?"
+    },
+    {
+      "id": "u031",
+      "speaker_id": "SPEAKER_3",
+      "display_name": "Camille Laurent",
+      "language": "en",
+      "start": 889.0,
+      "end": 914.0,
+      "confidence": 0.96,
+      "text": "Yes, send me the calendar invite once the North depot slots are confirmed and I will co-host the walkthrough. I also want to track a clear onboarding metric: 100% of Wave 1 shift leads completing one test sync cycle before January 9."
+    },
+    {
+      "id": "u032",
+      "speaker_id": "SPEAKER_4",
+      "display_name": "Lukas Brenner",
+      "language": "en",
+      "start": 915.0,
+      "end": 944.0,
+      "confidence": 0.95,
+      "text": "Let's verify one last finance and procurement detail before we wrap. Our purchase order for the 180 mounts and thermal seals sits at $14,800, and the supplier asked whether we want split invoicing across December and January. Splitting the invoice keeps Q4 capex utilization balanced without changing unit pricing."
+    },
+    {
+      "id": "u033",
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "language": "en",
+      "start": 945.0,
+      "end": 972.0,
+      "confidence": 0.95,
+      "text": "Wait—pushback on delaying half the mounts until January if customs clearance around New Year takes seven extra days. Even if we split the invoice for Wave 1 and Wave 2, the Wave 1 mounts need to land at the depots before December 22 so crews aren't waiting on brackets."
+    },
+    {
+      "id": "u034",
+      "speaker_id": "SPEAKER_4",
+      "display_name": "Lukas Brenner",
+      "language": "de",
+      "start": 973.0,
+      "end": 1004.0,
+      "confidence": 0.92,
+      "text": "Guter Einwand, Elena. Dann trennen wir die Zahlungsmeilensteine, aber nicht die physische Lieferung für Welle eins. Wir legen fest: Alle 110 Halterungen für Welle eins müssen bis 22. Dezember im Depot eintreffen, während die Abrechnung für Welle zwei erst nach Abnahme im Januar erfolgt."
+    },
+    {
+      "id": "u035",
+      "speaker_id": "SPEAKER_4",
+      "display_name": "Lukas Brenner",
+      "language": "en",
+      "start": 1005.0,
+      "end": 1032.0,
+      "confidence": 0.95,
+      "text": "To keep that crystal clear in English as well: Decision: we will cap Wave 1 physical mount delivery at 110 units arriving by December 22, while Wave 2 invoicing triggers only after January 26 thermal acceptance. Does that satisfy both depot readiness and budget discipline?"
+    },
+    {
+      "id": "u036",
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "language": "en",
+      "start": 1033.0,
+      "end": 1058.0,
+      "confidence": 0.96,
+      "text": "Yes, that protects Wave 1 crews from holiday customs delays and keeps our Wave 2 spend gated on real thermal performance. What remaining open question still needs an answer outside this room before Thursday's go/no-go?"
+    },
+    {
+      "id": "u037",
+      "speaker_id": "SPEAKER_2",
+      "display_name": "Kenji Takahashi",
+      "language": "en",
+      "start": 1059.0,
+      "end": 1088.0,
+      "confidence": 0.95,
+      "text": "One open question for facilities: do the North depot cold bays have dedicated 5 GHz Wi-Fi access points near the dock doors, or are those gateways relying purely on cellular backup? We need that site survey confirmation before locking Wave 2 placement maps."
+    },
+    {
+      "id": "u038",
+      "speaker_id": "SPEAKER_3",
+      "display_name": "Camille Laurent",
+      "language": "en",
+      "start": 1089.0,
+      "end": 1118.0,
+      "confidence": 0.96,
+      "text": "And a second open question on data retention: how many days should verified raw audio stay on the local depot Mac Mini before automatic pruning—30 days or 90 days? Supervisors asked for clear guidance so they know what compliance expects."
+    },
+    {
+      "id": "u039",
+      "speaker_id": "SPEAKER_4",
+      "display_name": "Lukas Brenner",
+      "language": "en",
+      "start": 1119.0,
+      "end": 1148.0,
+      "confidence": 0.95,
+      "text": "I will check the regional retention standard with compliance legal and publish a written 30-vs-90-day recommendation by Friday. Until then, keep auto-prune disabled for raw recordings so nothing is deleted prematurely."
+    },
+    {
+      "id": "u040",
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "language": "en",
+      "start": 1149.0,
+      "end": 1180.0,
+      "confidence": 0.96,
+      "text": "Let's do a quick 30-second recap of owners and timing so everyone leaves aligned. Kenji owns the 48-hour cold-chamber soak report, failure-mode matrix, and escalation runbook by Wednesday, plus the 6-unit burn-in certificates before Thursday noon."
+    },
+    {
+      "id": "u041",
+      "speaker_id": "SPEAKER_2",
+      "display_name": "Kenji Takahashi",
+      "language": "en",
+      "start": 1181.0,
+      "end": 1205.0,
+      "confidence": 0.96,
+      "text": "Confirmed. Wednesday 16:00 UTC for the thermal soak telemetry and runbook, Thursday noon for the burn-in certificates, and I will check with facilities on the North cold-bay access points today."
+    },
+    {
+      "id": "u042",
+      "speaker_id": "SPEAKER_3",
+      "display_name": "Camille Laurent",
+      "language": "en",
+      "start": 1206.0,
+      "end": 1232.0,
+      "confidence": 0.96,
+      "text": "Confirmed on my side: site-readiness checklist goes out tomorrow after Elena's shift slots, and the one-page onboarding plus bilingual quick cards land next Tuesday once Kenji locks the gateway status labels."
+    },
+    {
+      "id": "u043",
+      "speaker_id": "SPEAKER_4",
+      "display_name": "Lukas Brenner",
+      "language": "en",
+      "start": 1233.0,
+      "end": 1260.0,
+      "confidence": 0.95,
+      "text": "And I will deliver the revised supplier SLA addendum, the three-bullet budget variance summary, and the audio retention guidance by Friday. If everyone sends updates concisely in writing ahead of Thursday's checkpoint, we can keep that call to fifteen minutes."
+    },
+    {
+      "id": "u044",
+      "speaker_id": "SPEAKER_1",
+      "display_name": "Elena Vargas",
+      "language": "en",
+      "start": 1261.0,
+      "end": 1292.0,
+      "confidence": 0.96,
+      "text": "Perfect. I'm locking Wave 1 shift windows with the depot leads by Thursday and booking the North supervisor offline-queue walkthrough by Friday. Thanks everyone—solid tradeoffs today, and we stayed well inside our 24-minute window."
+    }
+  ]
+}
