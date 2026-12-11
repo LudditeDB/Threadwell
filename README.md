@@ -1,12 +1,54 @@
 # Threadwell (working name)
 
+[![CI](https://github.com/LudditeDB/Threadwell/actions/workflows/ci.yml/badge.svg)](https://github.com/LudditeDB/Threadwell/actions/workflows/ci.yml)
+
 **Turn conversations into context your AI can use.**
 
 A private productivity amplifier for professionals who want their AI tools to understand the conversation, the people involved, and the work that comes next. Record on iPhone. Process on your own Mac. Keep a full transcript, build reviewable stakeholder context over time, and export the right amount of evidence for an email, brief, proposal, or AI agent.
 
 > **Recording and voiceprint consent:** Before recording, notify everyone present and obtain any consent required by applicable law. Explain ongoing speaker matching and working-style memory, and obtain required permission before enabling them. You are responsible for complying with local recording, privacy, and voiceprint requirements. A recording indicator or an in-app acknowledgement does not establish other people's consent.
 
-> **Status: early prototype.** The Mac-side command-line tool and the benchmark prep scripts exist. The iPhone app is in design (concept mockups below). Nothing here is production-ready. Working name candidates also include Tablelight, Workweave, Carryforward, and Context Loom (availability not checked).
+> **Status: early open-source milestone.** The local-first Python CLI (`threadwell`: transcript schema validation, token-tiered brief generation, incremental living stakeholder context notes, and optional local Ollama adapter) is implemented and covered by `pytest`. The Swift Mac transcription prototype (`mac/meetingkit`) and AMI benchmark prep scripts exist in the repo; the iPhone app is in design (concept mockups below). Working name candidates also include Tablelight, Workweave, Carryforward, and Context Loom (availability not checked).
+
+## Quickstart
+
+Run Threadwell completely offline with zero cloud API keys:
+
+```bash
+pip install -e ".[dev]"
+threadwell brief examples/sample-meeting/transcript.json --tier all --out ./out && threadwell context examples/sample-meeting/transcript.json --store ./out/stakeholder-context
+pytest
+```
+
+You can also validate any transcript JSON file directly with `threadwell validate examples/sample-meeting/transcript.json`.
+
+### Optional local model on Apple Silicon (Ollama)
+
+Threadwell runs deterministically offline by default. If you want local Mac LLM synthesis on Apple Silicon via [Ollama](https://ollama.com) (`http://localhost:11434`, zero cloud API calls), pull a local model such as `qwen3.5:9b` and pass `--ollama-model`:
+
+```bash
+ollama pull qwen3.5:9b
+threadwell brief examples/sample-meeting/transcript.json --tier working --out ./out --ollama-model qwen3.5:9b
+threadwell context examples/sample-meeting/transcript.json --store ./out/stakeholder-context --ollama-model qwen3.5:9b
+```
+
+If Ollama is not running or returns invalid JSON, Threadwell logs a warning and falls back cleanly to the deterministic offline engine without losing transcript access. Override the endpoint with `--ollama-url` or `OLLAMA_HOST`.
+
+## Sample Outputs
+
+Inspect real CLI outputs generated from the synthetic, anonymized 44-turn multilingual sample meeting ([`examples/sample-meeting/transcript.json`](examples/sample-meeting/transcript.json) — fictional speakers; zero real audio or personal data):
+
+| Output | Tier Budget | Measured Tokens (`cl100k-approx`) | vs. Raw Transcript (`3,742` tokens) | Committed File |
+| --- | --- | --- | --- | --- |
+| Full evidence transcript | Unbounded | `7,721` | `0.48x` (`+106.3%` anchor/metadata expansion) | [`full.md`](examples/sample-meeting/outputs/full.md) |
+| Working brief | `<= 3,000` tokens | `2,278` | `1.64x` (`39.1%` reduction) | [`working.md`](examples/sample-meeting/outputs/working.md) |
+| Task execution pack | `<= 1,000` tokens | `941` | `3.98x` (`74.9%` reduction) | [`task.md`](examples/sample-meeting/outputs/task.md) |
+| Pocket brief | `<= 300` tokens | `275` | `13.61x` (`92.7%` reduction) | [`pocket.md`](examples/sample-meeting/outputs/pocket.md) |
+
+**Living stakeholder context notes** generated from the same run (working-style memory with dated evidence pointers):
+
+- Index: [`examples/sample-meeting/outputs/stakeholder-context/INDEX.md`](examples/sample-meeting/outputs/stakeholder-context/INDEX.md)
+- Speakers: [`elena-vargas.md`](examples/sample-meeting/outputs/stakeholder-context/elena-vargas.md) · [`kenji-takahashi.md`](examples/sample-meeting/outputs/stakeholder-context/kenji-takahashi.md) · [`camille-laurent.md`](examples/sample-meeting/outputs/stakeholder-context/camille-laurent.md) · [`lukas-brenner.md`](examples/sample-meeting/outputs/stakeholder-context/lukas-brenner.md)
 
 ## What it does vs value it creates
 
@@ -47,8 +89,8 @@ flowchart LR
 | Transcription | Parakeet TDT (v3 or Ultra) via [FluidAudio](https://github.com/FluidInference/FluidAudio), on-device on Apple silicon | Prototype CLI (`mac/meetingkit`) |
 | Diarization | NVIDIA Nemotron 3 Diarization via FluidAudio | Prototype CLI (`mac/meetingkit`) |
 | Speaker names | CAM++ speaker embeddings per diarized speaker, matched against enrolled voiceprints | Embeddings produced by the CLI; matching not built yet |
-| Stakeholder context | Local-model working-style memory (priorities, commitments, preferences) with review and delete controls | Design |
-| Token-optimized exports | Full transcript plus compressed task packs sized for frontier-model budgets | Design |
+| Stakeholder context | Local working-style memory (priorities, commitments, preferences) with consent gate and incremental merge | Working CLI (`threadwell context`) |
+| Token-optimized exports | Full evidence transcript plus token-budgeted working (`<=3,000`), task (`<=1,000`), and pocket (`<=300`) packs | Working CLI (`threadwell brief`) |
 | Summaries | Optional Grok summaries from approved transcript text | Planned, not wired yet |
 | Return path | Transcript (and later summary / context pack) sent back to the iPhone app | Planned |
 
@@ -70,6 +112,11 @@ Generated visual direction for the iPhone app (not screenshots of a shipped prod
 .
 ├── README.md
 ├── LICENSE                      MIT
+├── pyproject.toml               Python package metadata and `threadwell` CLI entry point
+├── .github/workflows/ci.yml     GitHub Actions CI (ruff + pytest + CLI smoke checks)
+├── threadwell/                  Local-first Python package (schema, briefs, context, Ollama adapter)
+├── tests/                       pytest unit, integration, fallback, and hygiene suite
+├── examples/sample-meeting/     Anonymized multilingual sample transcript and committed CLI outputs
 ├── assets/design/               iPhone app concept mockups
 ├── docs/                        Product/UX brief and design research notes
 ├── mac/
@@ -127,11 +174,11 @@ No benchmark results are published yet.
 - [x] Prototype Mac CLI: Parakeet transcription, Nemotron 3 diarization, CAM++ speaker embeddings
 - [x] Benchmark prep scripts for AMI ES2004a
 - [x] iPhone app design concepts and consent-first UX brief
+- [x] Local stakeholder context engine, token-tiered export CLI (`threadwell`), optional Ollama adapter, and `pytest` CI
 - [ ] Run and publish benchmark results (word error rate, diarization error rate, speed, memory)
 - [ ] Voiceprint enrolment and matching, so regular speakers get real names
 - [ ] Pipeline orchestration on the Mac Mini: receive upload, process, store transcript
 - [ ] iPhone app: Action Button instant recording, offline queue, Tailscale sync, transcript view
-- [ ] Local stakeholder context engine and token-tiered export packs
 - [ ] Optional Grok summaries from approved transcript text
 - [ ] Send transcripts and context packs back to the iPhone app
 
