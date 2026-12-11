@@ -1,0 +1,64 @@
+# macOS
+.DS_Store
+
+# Xcode / Swift
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult
+*.ipa
+*.dSYM/
+Packages/
+Package.resolved
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets and local config
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.mobileprovision
+secrets/
+config.local.*
+
+# Audio and recordings (never commit meeting recordings)
+*.wav
+*.m4a
+*.mp3
+*.aac
+*.caf
+*.flac
+*.ogg
+*.mp4
+*.mov
+recordings/
+transcripts/
+voiceprints/
+*.rttm
+
+# Benchmark datasets (download with benchmarks/ami/fetch_ami.sh)
+*.zip
+benchmarks/ami/words/
+benchmarks/ami/segments/
+benchmarks/ami/corpusResources/
+benchmarks/ami/ref.txt
+benchmarks/ami/ref_words.json
+benchmarks/ami/LICENCE.txt
+benchmarks/**/results/
+
+# Model weights
+*.mlmodelc/
+*.mlpackage/
+*.gguf
+*.onnx
+*.safetensors
+Models/
