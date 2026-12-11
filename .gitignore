@@ -66,3 +66,6 @@ benchmarks/**/results/
 *.onnx
 *.safetensors
 Models/
+
+# Local web UI workspace
+.threadwell-local/

@@ -41,6 +41,9 @@ threadwell = "threadwell.cli:main"
 [tool.setuptools.packages.find]
 include = ["threadwell*"]
 
+[tool.setuptools.package-data]
+"threadwell.web" = ["static/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

@@ -12,6 +12,7 @@ from threadwell import __version__
 from threadwell.briefs import TIER_ORDER, generate_briefs
 from threadwell.context import ConsentError, update_stakeholder_context
 from threadwell.schema import ValidationResult, load_transcript_file
+from threadwell.web.server import run_ui_server
 
 
 def _add_ollama_args(subparser: argparse.ArgumentParser) -> None:
@@ -90,6 +91,38 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Directory holding living stakeholder context Markdown notes.",
     )
     _add_ollama_args(context_p)
+
+    ui_p = subparsers.add_parser(
+        "ui",
+        help="Launch the local Apple Liquid Glass web UI for Mac and iPhone over Wi-Fi.",
+    )
+    ui_p.add_argument(
+        "--host",
+        default="0.0.0.0",
+        help="Bind host address (default: 0.0.0.0 for Mac + local Wi-Fi access).",
+    )
+    ui_p.add_argument(
+        "--port",
+        type=int,
+        default=8765,
+        help="Port to serve the local web UI on (default: 8765).",
+    )
+    ui_p.add_argument(
+        "--data-dir",
+        type=Path,
+        default=Path(".threadwell-local"),
+        help="Local workspace directory for stored meetings and stakeholder context.",
+    )
+    ui_p.add_argument(
+        "--ollama-url",
+        default=None,
+        help="Optional local Ollama base URL (default: $OLLAMA_HOST or http://localhost:11434).",
+    )
+    ui_p.add_argument(
+        "--no-seed",
+        action="store_true",
+        help="Do not pre-seed the sample meeting when the workspace starts empty.",
+    )
 
     return parser
 
@@ -201,6 +234,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         print(f"index   -> {ctx_res.index_path}")
         return 0
+
+    if args.command == "ui":
+        return run_ui_server(
+            host=args.host,
+            port=args.port,
+            data_dir=args.data_dir,
+            ollama_url=args.ollama_url,
+            auto_seed=not args.no_seed,
+        )
 
     parser.print_help()
     return 2
