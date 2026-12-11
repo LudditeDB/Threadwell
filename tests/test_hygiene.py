@@ -19,6 +19,19 @@ _SECRET_OR_PII_RE = re.compile(
 )
 
 
+_BINARY_SUFFIXES = {
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".ico",
+    ".wav",
+    ".m4a",
+    ".mp3",
+    ".webm",
+    ".ogg",
+}
+
+
 def _iter_checked_files() -> list[Path]:
     files: list[Path] = []
     for rel in ("pyproject.toml", "README.md"):
@@ -29,7 +42,11 @@ def _iter_checked_files() -> list[Path]:
         root = REPO_ROOT / folder
         if root.exists():
             for path in sorted(root.rglob("*")):
-                if path.is_file() and "__pycache__" not in path.parts:
+                if (
+                    path.is_file()
+                    and "__pycache__" not in path.parts
+                    and path.suffix.lower() not in _BINARY_SUFFIXES
+                ):
                     files.append(path)
     return files
 

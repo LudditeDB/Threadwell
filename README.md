@@ -8,7 +8,7 @@ A private productivity amplifier for professionals who want their AI tools to un
 
 > **Recording and voiceprint consent:** Before recording, notify everyone present and obtain any consent required by applicable law. Explain ongoing speaker matching and working-style memory, and obtain required permission before enabling them. You are responsible for complying with local recording, privacy, and voiceprint requirements. A recording indicator or an in-app acknowledgement does not establish other people's consent.
 
-> **Status: early open-source milestone.** The local-first Python CLI (`threadwell`: transcript schema validation, token-tiered brief generation, incremental living stakeholder context notes, and optional local Ollama adapter) is implemented and covered by `pytest`. The Swift Mac transcription prototype (`mac/meetingkit`) and AMI benchmark prep scripts exist in the repo; the iPhone app is in design (concept mockups below). Working name candidates also include Tablelight, Workweave, Carryforward, and Context Loom (availability not checked).
+> **Status: early open-source milestone.** The local-first Python CLI and local web UI (`threadwell`: transcript schema validation, token-tiered brief generation, incremental living stakeholder context notes, optional local Ollama adapter, and an Apple Liquid Glass PWA accessible on Mac and iPhone over local Wi-Fi) are implemented and covered by `pytest`. The Swift Mac transcription prototype (`mac/meetingkit`) and AMI benchmark prep scripts exist in the repo; the native iPhone app is in design (concept mockups below). Working name candidates also include Tablelight, Workweave, Carryforward, and Context Loom (availability not checked).
 
 ## Quickstart
 
@@ -17,10 +17,20 @@ Run Threadwell completely offline with zero cloud API keys:
 ```bash
 pip install -e ".[dev]"
 threadwell brief examples/sample-meeting/transcript.json --tier all --out ./out && threadwell context examples/sample-meeting/transcript.json --store ./out/stakeholder-context
-pytest
+threadwell ui
 ```
 
-You can also validate any transcript JSON file directly with `threadwell validate examples/sample-meeting/transcript.json`.
+Run tests anytime with `pytest`, or validate any transcript JSON file directly with `threadwell validate examples/sample-meeting/transcript.json`.
+
+### Local Web UI (`threadwell ui` for Mac & iPhone Wi-Fi)
+
+Launch the interactive 4-screen web workspace (`0.0.0.0:8765` by default):
+
+```bash
+threadwell ui
+```
+
+When started, `threadwell ui` prints both your Mac URL (`http://localhost:8765`) and your local Wi-Fi URL (`http://<local-lan-ip>:8765`) for iPhone Safari (with "Add to Home Screen" PWA support). All uploaded transcripts, audio clips, briefs, and living stakeholder context notes stay locally inside `.threadwell-local/` (gitignored), pre-seeded with the anonymized sample meeting so you can explore Capture, Queue, Transcript & 4-Tier Briefs, and People & Privacy immediately.
 
 ### Optional local model on Apple Silicon (Ollama)
 
@@ -114,7 +124,8 @@ Generated visual direction for the iPhone app (not screenshots of a shipped prod
 ├── LICENSE                      MIT
 ├── pyproject.toml               Python package metadata and `threadwell` CLI entry point
 ├── .github/workflows/ci.yml     GitHub Actions CI (ruff + pytest + CLI smoke checks)
-├── threadwell/                  Local-first Python package (schema, briefs, context, Ollama adapter)
+├── threadwell/                  Local-first Python package (schema, briefs, context, Ollama, local web UI)
+│   └── web/static/              Apple Liquid Glass PWA frontend and icons
 ├── tests/                       pytest unit, integration, fallback, and hygiene suite
 ├── examples/sample-meeting/     Anonymized multilingual sample transcript and committed CLI outputs
 ├── assets/design/               iPhone app concept mockups
@@ -175,6 +186,7 @@ No benchmark results are published yet.
 - [x] Benchmark prep scripts for AMI ES2004a
 - [x] iPhone app design concepts and consent-first UX brief
 - [x] Local stakeholder context engine, token-tiered export CLI (`threadwell`), optional Ollama adapter, and `pytest` CI
+- [x] Interactive local web UI + PWA (`threadwell ui`) for Mac and iPhone Wi-Fi across all 4 screens
 - [ ] Run and publish benchmark results (word error rate, diarization error rate, speed, memory)
 - [ ] Voiceprint enrolment and matching, so regular speakers get real names
 - [ ] Pipeline orchestration on the Mac Mini: receive upload, process, store transcript
